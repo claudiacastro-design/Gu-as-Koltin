@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudio de Longevidad · Koltin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #6B8F71;
+    --sage-light: #A8C5A0;
+    --sage-pale: #E8F0E9;
+    --earth: #C4956A;
+    --earth-light: #E8C9A8;
+    --cream: #FAF7F2;
+    --charcoal: #2C2C2C;
+    --warm-gray: #6B6560;
+    --white: #FFFFFF;
+    --gold: #B8963E;
+    --red-soft: #D4766A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--charcoal);
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--charcoal);
+    padding: 48px 60px 40px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: var(--sage);
+    opacity: 0.12;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    bottom: -40px; left: 200px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: var(--earth);
+    opacity: 0.1;
+  }
+  .header-tag {
+    display: inline-block;
+    background: var(--sage);
+    color: white;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 16px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 42px;
+    font-weight: 900;
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+  .header h1 span { color: var(--sage-light); }
+  .header p {
+    color: rgba(255,255,255,0.55);
+    font-size: 14px;
+    font-weight: 300;
+    max-width: 500px;
+    line-height: 1.6;
+  }
+  .header-meta {
+    position: absolute;
+    right: 60px;
+    top: 50%;
+    transform: translateY(-50%);
+    text-align: right;
+  }
+  .header-meta .num {
+    font-family: 'Playfair Display', serif;
+    font-size: 72px;
+    font-weight: 900;
+    color: rgba(255,255,255,0.07);
+    line-height: 1;
+  }
+  .header-meta .sub {
+    font-size: 11px;
+    color: var(--sage-light);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  /* TIMELINE CONTAINER */
+  .container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 50px 40px 60px;
+  }
+
+  /* PHASE SECTION */
+  .phase {
+    margin-bottom: 10px;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    padding-top: 30px;
+  }
+  .phase-number {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .phase-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--charcoal);
+  }
+  .phase-subtitle {
+    font-size: 12px;
+    color: var(--warm-gray);
+    font-weight: 400;
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+  }
+  .phase-badge {
+    margin-left: auto;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+  }
+
+  /* STEPS ROW */
+  .steps-row {
+    display: flex;
+    gap: 0;
+    position: relative;
+    margin-left: 24px;
+  }
+  .steps-row::before {
+    content: '';
+    position: absolute;
+    top: 32px;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--phase-color, #ccc) 0%, transparent 100%);
+    z-index: 0;
+  }
+
+  /* STEP CARD */
+  .step {
+    flex: 1;
+    position: relative;
+    padding: 0 8px;
+    min-width: 0;
+  }
+  .step-dot {
+    width: 18px; height: 18px;
+    border-radius: 50%;
+    margin: 0 auto 14px;
+    position: relative;
+    z-index: 1;
+    border: 3px solid white;
+    box-shadow: 0 0 0 2px var(--phase-color, #ccc);
+  }
+  .step-arrow {
+    position: absolute;
+    top: 23px;
+    right: -4px;
+    font-size: 12px;
+    color: var(--warm-gray);
+    z-index: 2;
+  }
+  .step-card {
+    background: white;
+    border-radius: 12px;
+    padding: 16px 14px;
+    border: 1.5px solid transparent;
+    transition: all 0.2s;
+    position: relative;
+    min-height: 110px;
+  }
+  .step-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+  .step-icon {
+    font-size: 22px;
+    margin-bottom: 8px;
+    display: block;
+  }
+  .step-name {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--charcoal);
+    line-height: 1.35;
+    margin-bottom: 6px;
+  }
+  .step-timing {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 10px;
+    font-weight: 500;
+    padding: 2px 8px;
+    border-radius: 10px;
+    margin-bottom: 6px;
+  }
+  .step-detail {
+    font-size: 10px;
+    color: var(--warm-gray);
+    line-height: 1.5;
+    margin-top: 4px;
+  }
+  .step-channel {
+    display: flex;
+    gap: 4px;
+    margin-top: 8px;
+    flex-wrap: wrap;
+  }
+  .channel-pill {
+    font-size: 9px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 8px;
+    letter-spacing: 0.3px;
+  }
+
+  /* REMINDER SECTION */
+  .reminder-block {
+    background: white;
+    border-radius: 16px;
+    padding: 24px 28px;
+    margin: 16px 0 0 24px;
+    border-left: 4px solid var(--phase-color, #ccc);
+  }
+  .reminder-title {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--warm-gray);
+    margin-bottom: 16px;
+  }
+  .reminder-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .reminder-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 10px 14px;
+    flex: 1;
+    min-width: 140px;
+  }
+  .reminder-icon { font-size: 18px; }
+  .reminder-label { font-size: 11px; font-weight: 600; color: var(--charcoal); }
+  .reminder-time { font-size: 10px; color: var(--warm-gray); margin-top: 1px; }
+
+  /* NOTE BOX */
+  .note-box {
+    background: var(--sage-pale);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin: 14px 0 0 24px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .note-box .icon { font-size: 16px; flex-shrink: 0; margin-top: 1px; }
+  .note-box p { font-size: 11px; color: var(--charcoal); line-height: 1.55; }
+  .note-box strong { font-weight: 600; }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #d9d5cf, transparent);
+    margin: 36px 0;
+  }
+
+  /* FOOTER LEGEND */
+  .footer-legend {
+    background: var(--charcoal);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-top: 50px;
+    display: flex;
+    gap: 40px;
+    flex-wrap: wrap;
+    align-items: flex-start;
+  }
+  .legend-group h4 {
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 12px;
+  }
+  .legend-items { display: flex; flex-direction: column; gap: 6px; }
+  .legend-item { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(255,255,255,0.75); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* PHASE COLOR SCHEMES */
+  .p1 { --phase-color: #6B8F71; }
+  .p1 .phase-number { background: #E8F0E9; color: #4A6B50; }
+  .p1 .phase-badge { background: #E8F0E9; color: #4A6B50; }
+  .p1 .step-dot { background: #6B8F71; box-shadow: 0 0 0 2px #6B8F71; }
+  .p1 .step-card { border-color: #E8F0E9; }
+  .p1 .step-timing { background: #E8F0E9; color: #4A6B50; }
+  .p1 .channel-pill.email { background: #d4e8d6; color: #2d5c35; }
+  .p1 .channel-pill.wa { background: #dcf8c6; color: #1a6b2a; }
+
+  .p2 { --phase-color: #C4956A; }
+  .p2 .phase-number { background: #F5EAE0; color: #8B5E3C; }
+  .p2 .phase-badge { background: #F5EAE0; color: #8B5E3C; }
+  .p2 .step-dot { background: #C4956A; box-shadow: 0 0 0 2px #C4956A; }
+  .p2 .step-card { border-color: #F5EAE0; }
+  .p2 .step-timing { background: #F5EAE0; color: #8B5E3C; }
+  .p2 .channel-pill.email { background: #f5e0cc; color: #7a4a1e; }
+  .p2 .channel-pill.wa { background: #dcf8c6; color: #1a6b2a; }
+  .p2 .channel-pill.call { background: #fde8e6; color: #c0392b; }
+
+  .p3 { --phase-color: #B8963E; }
+  .p3 .phase-number { background: #F7F0DC; color: #7A6020; }
+  .p3 .phase-badge { background: #F7F0DC; color: #7A6020; }
+  .p3 .step-dot { background: #B8963E; box-shadow: 0 0 0 2px #B8963E; }
+  .p3 .step-card { border-color: #F7F0DC; }
+  .p3 .step-timing { background: #F7F0DC; color: #7A6020; }
+  .p3 .channel-pill.email { background: #f7e8c0; color: #7a5a10; }
+  .p3 .channel-pill.wa { background: #dcf8c6; color: #1a6b2a; }
+
+  .p4 { --phase-color: #7B9BC2; }
+  .p4 .phase-number { background: #E8EFF6; color: #3D5A7A; }
+  .p4 .phase-badge { background: #E8EFF6; color: #3D5A7A; }
+  .p4 .step-dot { background: #7B9BC2; box-shadow: 0 0 0 2px #7B9BC2; }
+  .p4 .step-card { border-color: #E8EFF6; }
+  .p4 .step-timing { background: #E8EFF6; color: #3D5A7A; }
+  .p4 .channel-pill.email { background: #d0dff0; color: #2a4a6a; }
+  .p4 .channel-pill.wa { background: #dcf8c6; color: #1a6b2a; }
+
+  .p5 { --phase-color: #8E7CC3; }
+  .p5 .phase-number { background: #EDEBF5; color: #4B3A8A; }
+  .p5 .phase-badge { background: #EDEBF5; color: #4B3A8A; }
+  .p5 .step-dot { background: #8E7CC3; box-shadow: 0 0 0 2px #8E7CC3; }
+  .p5 .step-card { border-color: #EDEBF5; }
+  .p5 .step-timing { background: #EDEBF5; color: #4B3A8A; }
+  .p5 .channel-pill.email { background: #ddd8f0; color: #3a2a7a; }
+  .p5 .channel-pill.wa { background: #dcf8c6; color: #1a6b2a; }
+
+  /* TIMELINE VERTICAL connector between phases */
+  .phase-connector {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 0 35px;
+    padding: 4px 0;
+  }
+  .phase-connector .line {
+    width: 2px;
+    height: 28px;
+    background: linear-gradient(to bottom, #d0cbc4, transparent);
+  }
+  .phase-connector .label {
+    font-size: 10px;
+    color: var(--warm-gray);
+    letter-spacing: 0.5px;
+  }
+
+  @media (max-width: 700px) {
+    .header { padding: 32px 24px 28px; }
+    .header h1 { font-size: 28px; }
+    .header-meta { display: none; }
+    .container { padding: 32px 20px 40px; }
+    .steps-row { flex-direction: column; }
+    .steps-row::before { display: none; }
+    .step { padding: 0 0 12px 0; }
+    .footer-legend { gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <span class="header-tag">Guía de Proceso</span>
+  <h1>Estudio de <span>Longevidad</span><br>Koltin</h1>
+  <p>Paso a paso desde el inicio de sesión hasta la entrega de resultados. Flujo completo de acompañamiento al cliente.</p>
+  <div class="header-meta">
+    <div class="num">5</div>
+    <div class="sub">Etapas clave</div>
+  </div>
+</div>
+
+<div class="container">
+
+  <!-- ═══════════════════════════════════ ETAPA 1 ═══════════════════════════════════ -->
+  <div class="phase p1">
+    <div class="phase-header">
+      <div class="phase-number">1</div>
+      <div>
+        <div class="phase-title">Bienvenida & Expediente Médico</div>
+        <div class="phase-subtitle">Desde la compra hasta completar el expediente · hasta 2 semanas</div>
+      </div>
+      <span class="phase-badge">Onboarding</span>
+    </div>
+
+    <div class="steps-row">
+      <!-- Paso 1 -->
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">🛒</span>
+          <div class="step-name">Compra & Certificado</div>
+          <div class="step-timing">⏱ Día de compra</div>
+          <div class="step-detail">Se emite certificado nuevo en HubSpot. Ese mismo día se envía el correo de bienvenida con acceso al portal.</div>
+          <div class="step-channel"><span class="channel-pill email">✉ Email · Mismo día</span></div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <!-- Paso 2 -->
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">🔐</span>
+          <div class="step-name">Inicio de Sesión en Portal</div>
+          <div class="step-timing">⏱ Desde día de compra</div>
+          <div class="step-detail">Cliente accede a <strong>clientes.koltin.mx</strong> con su correo y contraseña. Primera vez requiere verificación por WA o email.</div>
+          <div class="step-channel">
+            <span class="channel-pill email">🖥 Portal</span>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <!-- Paso 3 -->
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">📋</span>
+          <div class="step-name">Llenado de Expediente</div>
+          <div class="step-timing">⏱ Hasta 2 sem.</div>
+          <div class="step-detail">Historial médico, datos personales, antecedentes. Si no lo completa, se activan recordatorios.</div>
+          <div class="step-channel">
+            <span class="channel-pill email">🖥 Portal</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECORDATORIOS EXPEDIENTE -->
+    <div class="reminder-block">
+      <div class="reminder-title">📣 Recordatorios de Expediente — si no completa</div>
+      <div class="reminder-row">
+        <div class="reminder-item">
+          <span class="reminder-icon">1️⃣</span>
+          <div>
+            <div class="reminder-label">Recordatorio 1</div>
+            <div class="reminder-time">Bienvenida + 3 días hábiles · Email + WA</div>
+          </div>
+        </div>
+        <div class="reminder-item">
+          <span class="reminder-icon">2️⃣</span>
+          <div>
+            <div class="reminder-label">Recordatorio 2</div>
+            <div class="reminder-time">Rec. 1 + 4 días hábiles · Email + beneficio comunidad</div>
+          </div>
+        </div>
+        <div class="reminder-item">
+          <span class="reminder-icon">3️⃣</span>
+          <div>
+            <div class="reminder-label">Recordatorio 3 + Encuesta</div>
+            <div class="reminder-time">Rec. 2 + 5 días hábiles · Email + WA · Segmentado CDMX / Foráneo</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <span class="icon">🔄</span>
+      <p><strong>Renovaciones:</strong> Al renovar, el cliente recibe el mismo correo de bienvenida que en la venta nueva, invitándolo a completar su expediente de longevidad. El flujo de recordatorios es idéntico al de clientes nuevos.</p>
+    </div>
+  </div>
+
+  <div class="phase-connector"><div class="line"></div><div class="label">Expediente completo → Nuria genera órdenes automáticamente</div></div>
+
+  <!-- ═══════════════════════════════════ ETAPA 2 ═══════════════════════════════════ -->
+  <div class="phase p2">
+    <div class="phase-header">
+      <div class="phase-number">2</div>
+      <div>
+        <div class="phase-title">Órdenes de Estudios & Laboratorios</div>
+        <div class="phase-subtitle">Desde órdenes enviadas hasta completar LABS + EKG · cita en Chopo</div>
+      </div>
+      <span class="phase-badge">Estudios</span>
+    </div>
+
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">📄</span>
+          <div class="step-name">Generación de Órdenes</div>
+          <div class="step-timing">⏱ Automático post-expediente</div>
+          <div class="step-detail">Nuria (becaria) gestiona la generación de órdenes, que se cargan automáticamente en el portal del cliente. El cliente recibe aviso por WA.</div>
+          <div class="step-channel"><span class="channel-pill wa">💬 WA</span></div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">🧪</span>
+          <div class="step-name">Realiza Laboratorios & EKG</div>
+          <div class="step-timing">⏱ A partir de órdenes</div>
+          <div class="step-detail">Cliente descarga órdenes (prepagadas) del portal y acude a la sucursal de <strong>Chopo más cercana</strong>. Orden lista para presentar.</div>
+          <div class="step-channel">
+            <span class="channel-pill email">🖥 Portal</span>
+            <span class="channel-pill wa">🏥 Chopo</span>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">📅</span>
+          <div class="step-name">Saca cita en Chopo</div>
+          <div class="step-timing">⏱ Antes de acudir</div>
+          <div class="step-detail">El cliente agenda su cita en la sucursal de <strong>Chopo más cercana</strong> para LABS y EKG (requiere cita para EKG). Órdenes prepagadas listas en el portal.</div>
+          <div class="step-channel">
+            <span class="channel-pill wa">📅 Cita Chopo</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reminder-block">
+      <div class="reminder-title">📣 Recordatorios de Laboratorios — si no completa estudios</div>
+      <div class="reminder-row">
+        <div class="reminder-item">
+          <span class="reminder-icon">1️⃣</span>
+          <div>
+            <div class="reminder-label">Recordatorio Labs 1</div>
+            <div class="reminder-time">+ 5 días hábiles · Email segmentado por ciudad</div>
+          </div>
+        </div>
+        <div class="reminder-item">
+          <span class="reminder-icon">2️⃣</span>
+          <div>
+            <div class="reminder-label">Recordatorio Labs 2</div>
+            <div class="reminder-time">+ 7 días hábiles · Email + WA por ciudad</div>
+          </div>
+        </div>
+        <div class="reminder-item">
+          <span class="reminder-icon">3️⃣</span>
+          <div>
+            <div class="reminder-label">Recordatorio Labs 3 — Última semana</div>
+            <div class="reminder-time">+ 20 días hábiles · Urgencia de órdenes por vencer</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <span class="icon">📍</span>
+      <p><strong>Segmentación por ubicación:</strong> Los mensajes y links varían según clínica de preferencia — <em>Santa Fe, Roma (CDMX), Monterrey o Foráneo</em>. Los recordatorios se envían de forma automática según canal y ciudad.</p>
+    </div>
+  </div>
+
+  <div class="phase-connector"><div class="line"></div><div class="label">Estudios completados → Procesamiento de resultados</div></div>
+
+  <!-- ═══════════════════════════════════ ETAPA 3 ═══════════════════════════════════ -->
+  <div class="phase p3">
+    <div class="phase-header">
+      <div class="phase-number">3</div>
+      <div>
+        <div class="phase-title">Procesamiento & Etiqueta de Salud</div>
+        <div class="phase-subtitle">Estudios completos → Asignación de etiqueta de salud · ~1 semana</div>
+      </div>
+      <span class="phase-badge">Análisis</span>
+    </div>
+
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">✅</span>
+          <div class="step-name">Estudios Completos</div>
+          <div class="step-timing">⏱ LABS completados</div>
+          <div class="step-detail">El sistema detecta automáticamente que LABS + EKG fueron realizados. No se requiere confirmación del cliente.</div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">🔬</span>
+          <div class="step-name">Revisión & Carga de Resultados</div>
+          <div class="step-timing">⏱ Hasta 1 semana</div>
+          <div class="step-detail">Equipo médico y Nuria revisan resultados, elaboran el reporte y los cargan directamente al expediente del paciente en el portal.</div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">🏷️</span>
+          <div class="step-name">Etiqueta de Salud Asignada</div>
+          <div class="step-timing">⏱ Post revisión</div>
+          <div class="step-detail">
+            🟢 <strong>GREEN</strong> — Sin condiciones<br>
+            🟡 <strong>YELLOW</strong> — Condiciones generales<br>
+            🔴 <strong>RED</strong> — Meta/cardio o MSK
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="phase-connector"><div class="line"></div><div class="label">Etiqueta asignada → Agendar entrega de resultados</div></div>
+
+  <!-- ═══════════════════════════════════ ETAPA 4 ═══════════════════════════════════ -->
+  <div class="phase p4">
+    <div class="phase-header">
+      <div class="phase-number">4</div>
+      <div>
+        <div class="phase-title">Entrega de Resultados</div>
+        <div class="phase-subtitle">Agendación de videoconsulta o consulta en clínica · hasta 1 semana</div>
+      </div>
+      <span class="phase-badge">Resultados</span>
+    </div>
+
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">📬</span>
+          <div class="step-name">Invitación a Agendar</div>
+          <div class="step-timing">⏱ +15 min post etiqueta</div>
+          <div class="step-detail">Email / WA con link de Calendly para agendar entrega. Diferente según ciudad y edad.</div>
+          <div class="step-channel">
+            <span class="channel-pill email">✉ Email</span>
+            <span class="channel-pill wa">💬 WA</span>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">📅</span>
+          <div class="step-name">Agenda Consulta / Videollamada</div>
+          <div class="step-timing">⏱ A elección del cliente</div>
+          <div class="step-detail">
+            <strong>≤75 años:</strong> Link Calendly para videoconsulta con <em>Medicina General</em>.<br>
+            <strong>76+ años:</strong> Link Calendly para videoconsulta con <em>Geriatría / Gerontología</em>.
+          </div>
+          <div class="step-channel"><span class="channel-pill email">📅 Calendly</span></div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">🩺</span>
+          <div class="step-name">Consulta de Entrega de Resultados</div>
+          <div class="step-timing">⏱ Fecha agendada</div>
+          <div class="step-detail">
+            <strong>MTY & CDMX (Roma):</strong> Presencial · InBody + pruebas complementarias. Se habilita orden de DXA.<br>
+            <strong>Santa Fe:</strong> Presencial · DEXA in-site + pruebas complementarias.<br>
+            <strong>Foráneos:</strong> Videoconsulta · Médico indica descarga de orden DXA desde portal.
+          </div>
+          <div class="step-channel">
+            <span class="channel-pill email">🖥 Video</span>
+            <span class="channel-pill wa">📍 Clínica</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="reminder-block">
+      <div class="reminder-title">📣 Recordatorios de Agenda — si no agenda cita</div>
+      <div class="reminder-row">
+        <div class="reminder-item">
+          <span class="reminder-icon">1️⃣</span>
+          <div>
+            <div class="reminder-label">Recordatorio 1</div>
+            <div class="reminder-time">+ 3 días hábiles · Email + WA con link Calendly</div>
+          </div>
+        </div>
+        <div class="reminder-item">
+          <span class="reminder-icon">2️⃣</span>
+          <div>
+            <div class="reminder-label">Recordatorio 2</div>
+            <div class="reminder-time">+ 3 días hábiles · Refuerzo con urgencia</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="phase-connector"><div class="line"></div><div class="label">Resultados entregados → Seguimiento y complementos</div></div>
+
+  <!-- ═══════════════════════════════════ ETAPA 5 ═══════════════════════════════════ -->
+  <div class="phase p5">
+    <div class="phase-header">
+      <div class="phase-number">5</div>
+      <div>
+        <div class="phase-title">Seguimiento Post-Resultados</div>
+        <div class="phase-subtitle">Conexión a videollamada, densitometría y plan de acción</div>
+      </div>
+      <span class="phase-badge">Cierre</span>
+    </div>
+
+    <div class="steps-row">
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">💻</span>
+          <div class="step-name">Cómo Conectarse a Videollamada</div>
+          <div class="step-timing">⏱ 1 hora antes</div>
+          <div class="step-detail">Recordatorio automático con instrucciones de conexión para foráneos antes de la videoconsulta.</div>
+          <div class="step-channel">
+            <span class="channel-pill email">✉ Email</span>
+            <span class="channel-pill wa">💬 WA</span>
+          </div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">📊</span>
+          <div class="step-name">Reporte Entregado</div>
+          <div class="step-timing">⏱ Post consulta · 15 min</div>
+          <div class="step-detail">Equipo clínico agrega etiqueta RESI_DELIVERED. Se activa flujo de densitometría si aplica.</div>
+          <div class="step-channel"><span class="channel-pill wa">💬 WA · 15 min</span></div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">🦴</span>
+          <div class="step-name">Recordatorios & Seguimiento DXA</div>
+          <div class="step-timing">⏱ Post consulta de resultados</div>
+          <div class="step-detail">A partir de la consulta de resultados el médico indica la descarga de la orden de densitometría. Se activan recordatorios si no la realiza.</div>
+          <div class="step-channel"><span class="channel-pill wa">💬 WA</span></div>
+        </div>
+        <span class="step-arrow">›</span>
+      </div>
+      <div class="step">
+        <div class="step-dot"></div>
+        <div class="step-card">
+          <span class="step-icon">🎯</span>
+          <div class="step-name">Plan de Acción &amp; Comunidad</div>
+          <div class="step-timing">⏱ Ongoing</div>
+          <div class="step-detail">Acceso a comunidad Koltin (CDMX/EDO o Foráneo), plan personalizado y seguimiento continuo.</div>
+          <div class="step-channel">
+            <span class="channel-pill email">👥 Comunidad</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER LEGEND -->
+  <div class="footer-legend">
+    <div class="legend-group">
+      <h4>Canales de comunicación</h4>
+      <div class="legend-items">
+        <div class="legend-item"><div class="legend-dot" style="background:#6B8F71"></div>✉ Email transaccional / automatizado</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#25D366"></div>💬 WhatsApp (plantilla WA)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#7B9BC2"></div>📅 Calendly (agendamiento)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#B8963E"></div>🖥 Portal clientes.koltin.mx</div>
+      </div>
+    </div>
+    <div class="legend-group">
+      <h4>Etiquetas de salud</h4>
+      <div class="legend-items">
+        <div class="legend-item"><div class="legend-dot" style="background:#2ecc71"></div>GREEN · Sin condiciones detectadas</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#f1c40f"></div>YELLOW · Condiciones generales</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#e74c3c"></div>RED · Meta-cardio o músculo-esquelético</div>
+      </div>
+    </div>
+    <div class="legend-group">
+      <h4>Segmentación geográfica</h4>
+      <div class="legend-items">
+        <div class="legend-item"><div class="legend-dot" style="background:#8E7CC3"></div>CDMX / Estado de México (Santa Fe)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#C4956A"></div>Monterrey (MTY)</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#6B8F71"></div>Foráneo (fuera de las anteriores)</div>
+      </div>
+    </div>
+    <div style="margin-left:auto; text-align:right; align-self:center;">
+      <div style="font-family:'Playfair Display',serif; font-size:22px; font-weight:900; color:rgba(255,255,255,0.15); letter-spacing:-1px;">koltin</div>
+      <div style="font-size:10px; color:rgba(255,255,255,0.3); letter-spacing:2px; text-transform:uppercase; margin-top:4px;">Modelo de Experiencia 2025</div>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
